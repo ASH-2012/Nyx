@@ -133,6 +133,7 @@ export default class FixerAgent {
         throw new Error('Working tree dirty!');
       }
 
+      try { execSync("git checkout master || git checkout main", { cwd: TARGET_REPO_PATH, stdio: "ignore" }); } catch {}
       try { execSync(`git branch -D ${fixBranch}`, { cwd: TARGET_REPO_PATH, stdio: 'ignore' }); } catch {}
       execSync(`git checkout -b ${fixBranch}`, { cwd: TARGET_REPO_PATH, stdio: 'ignore' });
 
