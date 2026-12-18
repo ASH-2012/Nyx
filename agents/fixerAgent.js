@@ -41,6 +41,7 @@ function tryTirionChain(prompt, task) {
         '--build-base-model', model,
         '--access', 'workspace',
         '--prompt-permission-mode', 'auto-approve-ask',
+        '--max-model-requests', '4',
         '--prompt', prompt
       ],
       { cwd: TARGET_REPO_PATH, timeout, encoding: 'utf8', shell: false }
@@ -137,7 +138,7 @@ export default class FixerAgent {
       try { execSync(`git branch -D ${fixBranch}`, { cwd: TARGET_REPO_PATH, stdio: 'ignore' }); } catch {}
       execSync(`git checkout -b ${fixBranch}`, { cwd: TARGET_REPO_PATH, stdio: 'ignore' });
 
-      const prompt = `Fix ONLY the SonarQube rule ${task.rule} in file ${file} at line ${task.line}: ${task.message}. Do not break existing tests.`;
+      const prompt = `Fix ONLY the SonarQube rule ${task.rule} in file ${file} at line ${task.line}: ${task.message}. Do NOT run shell commands or npm test (tests are verified separately). Apply the minimal edit and finish immediately.`;
       const patchedByTirion = tryTirionChain(prompt, task);
 
       if (!patchedByTirion) {
