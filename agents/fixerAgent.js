@@ -8,9 +8,7 @@ import { TARGET_REPO_PATH } from '../config/index.js';
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434/api/chat';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5-coder:7b';
 
-const HEAVY_MODELS = [
-  { provider: 'google', model: 'gemini-3.8-flash', timeout: 240000 }
-];
+const HEAVY_MODELS = [];
 
 const STANDARD_MODELS = [
   { provider: 'google', model: 'gemini-3.5-flash-lite', timeout: 180000 },

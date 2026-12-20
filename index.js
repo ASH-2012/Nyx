@@ -1,3 +1,5 @@
+import { execSync } from 'child_process';
+import { createOmega, agent, tool, runAgent } from '@future-agi/omega-sdk';
 import ScoutAgent from './agents/scoutAgent.js';
 import FixerAgent from './agents/fixerAgent.js';
 import GatekeeperAgent from './agents/gatekeeperAgent.js';
@@ -5,7 +7,9 @@ import { readState, writeState, TASK_STATUS } from './utils/atomicState.js';
 import { log } from './utils/logger.js';
 import { TARGET_REPO_PATH } from './config/index.js';
 import generateReport from './utils/reportGenerator.js';
-import { execSync } from 'child_process';
+
+const TASK_COOLDOWN_MS = 12000;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function cleanTargetRepo(branchName) {
   try { execSync('git reset --hard', { cwd: TARGET_REPO_PATH, stdio: 'ignore' }); } catch {}
@@ -34,6 +38,49 @@ function recoverDirtyTasks() {
   writeState(state);
 }
 
+// --- Omega SDK Tool & Agent Definitions ---
+const scoutTool = tool({
+  name: 'scout_sonarqube',
+  description: 'Fetch open SonarQube issues and queue new tasks into atomicState.',
+  inputSchema: {},
+  async execute() {
+    await new ScoutAgent().run();
+    return { ok: true };
+  }
+});
+
+const fixerTool = tool({
+  name: 'fix_issue',
+  description: 'Run tiered Tirion (Gemini/Copilot) + local Ollama failover to patch the next PENDING task.',
+  inputSchema: {},
+  async execute() {
+    const task = await new FixerAgent().run();
+    return { ok: Boolean(task), taskId: task?.id || null };
+  }
+});
+
+const gatekeeperTool = tool({
+  name: 'verify_gatekeeper',
+  description: 'Run the target repository test suite to verify or rollback the latest fix branch.',
+  inputSchema: {},
+  async execute() {
+    await new GatekeeperAgent().run();
+    return { ok: true };
+  }
+});
+
+const nyxOrchestrator = agent({
+  name: 'nyx-orchestrator',
+  model: 'echo',
+  instructions: 'Orchestrate crash-tolerant SonarQube remediation using scout_sonarqube, fix_issue, and verify_gatekeeper.',
+  tools: [scoutTool, fixerTool, gatekeeperTool]
+});
+
+const omegaApp = createOmega({
+  agents: [nyxOrchestrator],
+  defaultAgent: 'nyx-orchestrator'
+});
+
 async function main() {
   let maxTasks = null;
   for (const arg of process.argv.slice(2)) {
@@ -43,7 +90,8 @@ async function main() {
   }
 
   recoverDirtyTasks();
-  await new ScoutAgent().run();
+  log(`[OMEGA] Orchestrator initialized (nyx-orchestrator)`);
+  await scoutTool.execute({}, { app: omegaApp });
 
   let processed = 0;
   while (true) {
@@ -54,8 +102,8 @@ async function main() {
 
     processed++;
     try {
-      await new FixerAgent().run();
-      await new GatekeeperAgent().run();
+      await fixerTool.execute({}, { app: omegaApp });
+      await gatekeeperTool.execute({}, { app: omegaApp });
     } catch (e) {
       log(`Error in main loop for task ${task.id}: ${e.message}`);
       cleanTargetRepo(`nyx/fix-${task.id}`);
@@ -70,8 +118,14 @@ async function main() {
         writeState(freshState);
       }
     }
+
+    if (!maxTasks || processed < maxTasks) {
+      log(`[SYSTEM] Cooling down ${TASK_COOLDOWN_MS / 1000}s before next task...`);
+      await sleep(TASK_COOLDOWN_MS);
+    }
   }
 
+  await runAgent(nyxOrchestrator, `Night shift completed: processed ${processed} task(s).`);
   generateReport();
   log('Night shift complete.');
 }
