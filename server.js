@@ -100,7 +100,13 @@ const server = http.createServer(async (req, res) => {
     return res.end(html);
   }
 
-  if (req.method === 'GET' && url.pathname === '/api/state') {
+  if (req.method === "GET" && url.pathname === "/api/report") {
+    const p = path.join(__dirname, "runs", "morning-report.md");
+    const content = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "No morning report generated yet.";
+    return sendJson(res, 200, { content });
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/state") {
     const state = readState();
     return sendJson(res, 200, { ...getSummary(state), logs: recentLogs.slice(-80) });
   }

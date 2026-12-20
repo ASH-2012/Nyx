@@ -612,6 +612,7 @@
             <div class="seg-tabs">
               <button class="seg-btn active" id="tabDiff" onclick="setCenterTab('diff')">Diff Review</button>
               <button class="seg-btn" id="tabMap" onclick="setCenterTab('map')">Live Repo Map</button>
+              <button class="seg-btn" id="tabReport" onclick="setCenterTab('report')">Morning Report</button>
             </div>
             <span class="mono" style="font-size:11px;color:var(--text-muted);" id="branchLabel">Select a task</span>
           </div>
@@ -633,6 +634,11 @@
                 <button id="rejectBtn" class="btn-soft" onclick="rejectCurrent()" disabled>Skip / Reject</button>
               </div>
             </div>
+          </div>
+
+          <!-- Tab 3: Morning Report -->
+          <div id="reportPanel" style="display:none;flex:1;min-height:0;overflow:auto;padding:16px;background:#FAF9F5;">
+            <div id="reportContent" style="font-size:13px;line-height:1.6;color:var(--text-primary);">Loading morning report...</div>
           </div>
 
           <!-- Tab 2: 2D Animated Bento Repo Map -->
@@ -757,11 +763,64 @@
       renderQueue(latestState.tasks || []);
     }
 
-    function setCenterTab(tab) {
-      document.getElementById('tabDiff').classList.toggle('active', tab === 'diff');
-      document.getElementById('tabMap').classList.toggle('active', tab === 'map');
-      document.getElementById('diffPanel').style.display = tab === 'diff' ? 'flex' : 'none';
-      document.getElementById('mapPanel').classList.toggle('visible', tab === 'map');
+    
+    function renderMarkdownReport(md) {
+      const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const inline = s => esc(s)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code class=\"mono\" style=\"background:#EDEAE2;padding:1px 5px;border-radius:4px;font-size:11px;\">$1</code>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>");
+
+      const lines = md.split("\n");
+      let html = "", inTable = false, inList = false;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) {
+          if (inTable) { html += "</tbody></table></div>"; inTable = false; }
+          if (inList) { html += "</ul>"; inList = false; }
+          continue;
+        }
+        if (line.startsWith("|")) {
+          if (/^\|\s*:?---/.test(line)) continue;
+          const cells = line.split("|").slice(1, -1).map(c => c.trim());
+          if (!inTable) {
+            html += "<div style=\"overflow-x:auto;margin:10px 0 16px;\"><table style=\"width:100%;border-collapse:collapse;font-size:12px;background:#fff;border:1px solid #E2DFD7;border-radius:8px;\"><thead><tr style=\"background:#EDEAE2;text-align:left;\">" +
+              cells.map(c => "<th style=\"padding:8px 10px;border-bottom:1px solid #E2DFD7;\">" + inline(c) + "</th>").join("") +
+              "</tr></thead><tbody>";
+            inTable = true;
+          } else {
+            html += "<tr>" + cells.map(c => "<td style=\"padding:7px 10px;border-bottom:1px solid #EDEAE2;vertical-align:top;\">" + inline(c) + "</td>").join("") + "</tr>";
+          }
+          continue;
+        }
+        if (inTable) { html += "</tbody></table></div>"; inTable = false; }
+        if (line.startsWith("# ")) html += "<h2 style=\"font-size:17px;font-weight:800;margin-bottom:8px;\">" + inline(line.slice(2)) + "</h2>";
+        else if (line.startsWith("## ")) html += "<h3 style=\"font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#5C5952;margin:16px 0 6px;\">" + inline(line.slice(3)) + "</h3>";
+        else if (line.startsWith("- ")) {
+          if (!inList) { html += "<ul style=\"padding-left:18px;margin:6px 0;\">"; inList = true; }
+          html += "<li style=\"margin-bottom:6px;\">" + inline(line.slice(2)) + "</li>";
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += "<p style=\"margin-bottom:6px;\">" + inline(line) + "</p>";
+        }
+      }
+      if (inTable) html += "</tbody></table></div>";
+      if (inList) html += "</ul>";
+      return html;
+    }
+
+    async function setCenterTab(tab) {
+      document.getElementById("tabDiff").classList.toggle("active", tab === "diff");
+      document.getElementById("tabMap").classList.toggle("active", tab === "map");
+      document.getElementById("tabReport").classList.toggle("active", tab === "report");
+      document.getElementById("diffPanel").style.display = tab === "diff" ? "flex" : "none";
+      document.getElementById("mapPanel").classList.toggle("visible", tab === "map");
+      document.getElementById("reportPanel").style.display = tab === "report" ? "block" : "none";
+      if (tab === "report") {
+        const res = await fetch("/api/report");
+        const d = await res.json();
+        document.getElementById("reportContent").innerHTML = renderMarkdownReport(d.content || "No morning report yet.");
+      }
     }
 
     function clearLogs() {
