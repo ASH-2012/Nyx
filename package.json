@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "ui": "node server.js"
+    "ui": "node server.js",
+    "setup": "bash setup.sh"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.5.0",

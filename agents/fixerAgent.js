@@ -72,7 +72,9 @@ async function patchWithLocalOllama(filePath, task) {
   const original = fs.readFileSync(absPath, 'utf8');
 
   log(`[FIXER] All cloud tiers exhausted; failing over to local Ollama (${OLLAMA_MODEL}) on ${filePath}`);
-  const res = await fetch(OLLAMA_URL, {
+  let res;
+  try {
+    res = await fetch(OLLAMA_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -91,6 +93,10 @@ async function patchWithLocalOllama(filePath, task) {
       ]
     })
   });
+  } catch {
+    log(`[FIXER] Local Ollama not reachable at ${OLLAMA_URL} (skipping local fallback)`);
+    return false;
+  }
 
   if (!res.ok) {
     throw new Error(`Ollama HTTP ${res.status}: ${await res.text()}`);
