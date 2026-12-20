@@ -387,7 +387,7 @@
 
     /* Right Rail: 240px Nyx Live Stage */
     .stage-card {
-      height: 240px;
+      height: 280px;
       flex-shrink: 0;
       background: var(--bg-stage);
       border: 1px solid #2A2931;
@@ -564,6 +564,107 @@
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #D6D2C7; border-radius: 999px; }
+  
+    /* 2D Owl Playground */
+    .playground {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      margin: 6px 0 8px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: radial-gradient(ellipse at 50% 85%, rgba(99,102,241,0.14), transparent 72%);
+    }
+    .pg-track {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 4px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255,255,255,0.12);
+    }
+    .pg-tile {
+      flex: 1;
+      height: 24px;
+      border-radius: 6px;
+      background: #272630;
+      border: 1px solid #3A3946;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: #A1A1AA;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 3px;
+      transition: all 0.25s ease;
+    }
+    .pg-tile.pass { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.5); color: #6EE7B7; }
+    .pg-tile.work { background: rgba(245,158,11,0.24); border-color: #F59E0B; color: #FCD34D; box-shadow: 0 0 10px rgba(245,158,11,0.35); }
+    .pg-tile.fail { background: rgba(225,29,72,0.22); border-color: rgba(225,29,72,0.55); color: #FDA4AF; }
+
+    .pg-owl {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      width: 44px;
+      margin-left: -22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .pg-owl-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: bottom center;
+      transition: transform 0.14s ease;
+    }
+    .pg-owl-body.squash { animation: squash-land 0.28s ease-out; }
+    .pg-owl-body.tumble { transform: rotate(-88deg) translateY(6px); }
+    .pg-owl .eye-dizzy { display: none; }
+    .pg-owl.dizzy .eye-normal { display: none; }
+    .pg-owl.dizzy .eye-dizzy { display: block; }
+    .pg-owl.blinking .eye-normal { transform: scaleY(0.12); transform-origin: center 44px; }
+
+    .pg-bubble {
+      position: absolute;
+      bottom: 50px;
+      background: #FFFFFF;
+      color: #1C1B18;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      opacity: 0;
+      transform: translateY(4px) scale(0.9);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .pg-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+    .pg-tag {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #A1A1AA;
+      margin-top: -2px;
+    }
+    @keyframes squash-land {
+      0% { transform: scale(1.16, 0.84); }
+      55% { transform: scale(0.94, 1.07); }
+      100% { transform: scale(1, 1); }
+    }
+
   </style>
 </head>
 <body>
@@ -668,58 +769,84 @@
       <section class="col">
         <div class="stage-card" id="nyxStage">
           <div class="stage-top">
-            <span class="stage-label">Nyx Live Stage</span>
+            <span class="stage-label">Nyx Live Playground</span>
             <span class="tier-chip mono" id="stageTier">STANDBY</span>
           </div>
-
-          <div class="mascot-wrap">
-            <div class="aura"></div>
-            <!-- Cute Minimalist Animated Night Owl SVG -->
+          <div class="playground" id="owlPlayground">
             
-  <div class="mini-owl" id="owl-scout">
-    <svg width="56" height="56" viewBox="0 0 100 100" fill="none">
-      <path d="M26 30 L18 14 L38 22 Z" fill="#38BDF8"/>
-      <path d="M74 30 L82 14 L62 22 Z" fill="#38BDF8"/>
-      <rect x="20" y="20" width="60" height="62" rx="28" fill="#272630" stroke="#38BDF8" stroke-width="3.5"/>
-      <ellipse cx="50" cy="64" rx="18" ry="11" fill="#32313F"/>
-      <circle cx="37" cy="44" r="10" fill="#111116"/>
-      <circle cx="63" cy="44" r="10" fill="#111116"/>
-      <circle class="owl-pupil" cx="37" cy="44" r="4.5" fill="#38BDF8"/>
-      <circle class="owl-pupil" cx="63" cy="44" r="4.5" fill="#38BDF8"/>
-      <path d="M46 53 L54 53 L50 60 Z" fill="#F59E0B"/>
-    </svg>
-    <span class="mono">Scout</span>
-  </div>
-  <div class="mini-owl" id="owl-fixer">
-    <svg width="56" height="56" viewBox="0 0 100 100" fill="none">
-      <path d="M26 30 L18 14 L38 22 Z" fill="#F59E0B"/>
-      <path d="M74 30 L82 14 L62 22 Z" fill="#F59E0B"/>
-      <rect x="20" y="20" width="60" height="62" rx="28" fill="#272630" stroke="#F59E0B" stroke-width="3.5"/>
-      <ellipse cx="50" cy="64" rx="18" ry="11" fill="#32313F"/>
-      <circle cx="37" cy="44" r="10" fill="#111116"/>
-      <circle cx="63" cy="44" r="10" fill="#111116"/>
-      <circle class="owl-pupil" cx="37" cy="44" r="4.5" fill="#F59E0B"/>
-      <circle class="owl-pupil" cx="63" cy="44" r="4.5" fill="#F59E0B"/>
-      <path d="M46 53 L54 53 L50 60 Z" fill="#F59E0B"/>
-    </svg>
-    <span class="mono">Fixer</span>
-  </div>
-  <div class="mini-owl" id="owl-gatekeeper">
-    <svg width="56" height="56" viewBox="0 0 100 100" fill="none">
-      <path d="M26 30 L18 14 L38 22 Z" fill="#10B981"/>
-      <path d="M74 30 L82 14 L62 22 Z" fill="#10B981"/>
-      <rect x="20" y="20" width="60" height="62" rx="28" fill="#272630" stroke="#10B981" stroke-width="3.5"/>
-      <ellipse cx="50" cy="64" rx="18" ry="11" fill="#32313F"/>
-      <circle cx="37" cy="44" r="10" fill="#111116"/>
-      <circle cx="63" cy="44" r="10" fill="#111116"/>
-      <circle class="owl-pupil" cx="37" cy="44" r="4.5" fill="#10B981"/>
-      <circle class="owl-pupil" cx="63" cy="44" r="4.5" fill="#10B981"/>
-      <path d="M46 53 L54 53 L50 60 Z" fill="#F59E0B"/>
-    </svg>
-    <span class="mono">Gate</span>
-  </div>
+            <div class="pg-owl" id="pg-scout" style="left:20%">
+              <div class="pg-bubble" id="bub-scout"></div>
+              <div class="pg-owl-body" id="body-scout">
+                <svg width="42" height="42" viewBox="0 0 100 100" fill="none">
+                  <path d="M26 30 L18 14 L38 22 Z" fill="#38BDF8"/>
+                  <path d="M74 30 L82 14 L62 22 Z" fill="#38BDF8"/>
+                  <rect x="20" y="20" width="60" height="62" rx="28" fill="#272630" stroke="#38BDF8" stroke-width="4"/>
+                  <ellipse cx="50" cy="64" rx="18" ry="11" fill="#32313F"/>
+                  <circle cx="37" cy="44" r="10" fill="#111116"/>
+                  <circle cx="63" cy="44" r="10" fill="#111116"/>
+                  <g class="eye-normal">
+                    <circle cx="37" cy="44" r="4.5" fill="#38BDF8"/>
+                    <circle cx="63" cy="44" r="4.5" fill="#38BDF8"/>
+                  </g>
+                  <g class="eye-dizzy" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round">
+                    <line x1="32" y1="39" x2="42" y2="49"/><line x1="42" y1="39" x2="32" y2="49"/>
+                    <line x1="58" y1="39" x2="68" y2="49"/><line x1="68" y1="39" x2="58" y2="49"/>
+                  </g>
+                  <path d="M46 53 L54 53 L50 60 Z" fill="#F59E0B"/>
+                </svg>
+                <span class="pg-tag mono">Scout</span>
+              </div>
+            </div>
+            
+            <div class="pg-owl" id="pg-fixer" style="left:50%">
+              <div class="pg-bubble" id="bub-fixer"></div>
+              <div class="pg-owl-body" id="body-fixer">
+                <svg width="42" height="42" viewBox="0 0 100 100" fill="none">
+                  <path d="M26 30 L18 14 L38 22 Z" fill="#F59E0B"/>
+                  <path d="M74 30 L82 14 L62 22 Z" fill="#F59E0B"/>
+                  <rect x="20" y="20" width="60" height="62" rx="28" fill="#272630" stroke="#F59E0B" stroke-width="4"/>
+                  <ellipse cx="50" cy="64" rx="18" ry="11" fill="#32313F"/>
+                  <circle cx="37" cy="44" r="10" fill="#111116"/>
+                  <circle cx="63" cy="44" r="10" fill="#111116"/>
+                  <g class="eye-normal">
+                    <circle cx="37" cy="44" r="4.5" fill="#F59E0B"/>
+                    <circle cx="63" cy="44" r="4.5" fill="#F59E0B"/>
+                  </g>
+                  <g class="eye-dizzy" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round">
+                    <line x1="32" y1="39" x2="42" y2="49"/><line x1="42" y1="39" x2="32" y2="49"/>
+                    <line x1="58" y1="39" x2="68" y2="49"/><line x1="68" y1="39" x2="58" y2="49"/>
+                  </g>
+                  <path d="M46 53 L54 53 L50 60 Z" fill="#F59E0B"/>
+                </svg>
+                <span class="pg-tag mono">Fixer</span>
+              </div>
+            </div>
+            
+            <div class="pg-owl" id="pg-gatekeeper" style="left:80%">
+              <div class="pg-bubble" id="bub-gatekeeper"></div>
+              <div class="pg-owl-body" id="body-gatekeeper">
+                <svg width="42" height="42" viewBox="0 0 100 100" fill="none">
+                  <path d="M26 30 L18 14 L38 22 Z" fill="#10B981"/>
+                  <path d="M74 30 L82 14 L62 22 Z" fill="#10B981"/>
+                  <rect x="20" y="20" width="60" height="62" rx="28" fill="#272630" stroke="#10B981" stroke-width="4"/>
+                  <ellipse cx="50" cy="64" rx="18" ry="11" fill="#32313F"/>
+                  <circle cx="37" cy="44" r="10" fill="#111116"/>
+                  <circle cx="63" cy="44" r="10" fill="#111116"/>
+                  <g class="eye-normal">
+                    <circle cx="37" cy="44" r="4.5" fill="#10B981"/>
+                    <circle cx="63" cy="44" r="4.5" fill="#10B981"/>
+                  </g>
+                  <g class="eye-dizzy" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round">
+                    <line x1="32" y1="39" x2="42" y2="49"/><line x1="42" y1="39" x2="32" y2="49"/>
+                    <line x1="58" y1="39" x2="68" y2="49"/><line x1="68" y1="39" x2="58" y2="49"/>
+                  </g>
+                  <path d="M46 53 L54 53 L50 60 Z" fill="#F59E0B"/>
+                </svg>
+                <span class="pg-tag mono">Gate</span>
+              </div>
+            </div>
+            <div class="pg-track mono" id="pgTrack"></div>
           </div>
-
           <div class="speech" id="nyxSpeech">All quiet on express.js. Ready when you are.</div>
         </div>
 
@@ -901,65 +1028,188 @@
       });
     }
 
+    
+    const owlPos = { scout: 20, fixer: 50, gatekeeper: 80 };
+    const owlAnim = {};
+    let pgTiles = [];
+    let lastCrashHandled = false;
+
+    function showOwlBubble(id, text, ms = 2200) {
+      const b = document.getElementById("bub-" + id);
+      if (!b) return;
+      b.textContent = text;
+      b.classList.add("show");
+      clearTimeout(b._t);
+      if (ms > 0) b._t = setTimeout(() => b.classList.remove("show"), ms);
+    }
+
+    function hopOwlTo(id, targetX, bubbleText) {
+      const el = document.getElementById("pg-" + id);
+      const body = document.getElementById("body-" + id);
+      if (!el || !body || body.classList.contains("tumble")) return;
+      if (bubbleText) showOwlBubble(id, bubbleText);
+
+      const startX = owlPos[id];
+      const clampedTarget = Math.max(10, Math.min(90, targetX));
+      const dist = Math.abs(clampedTarget - startX);
+      const duration = Math.max(320, Math.min(620, 320 + dist * 4));
+      const arcHeight = Math.max(18, Math.min(44, 18 + dist * 0.45));
+      const startTime = performance.now();
+
+      if (owlAnim[id]) cancelAnimationFrame(owlAnim[id]);
+      body.classList.remove("squash");
+
+      function step(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const curX = startX + (clampedTarget - startX) * ease;
+        const arcY = -Math.sin(p * Math.PI) * arcHeight;
+
+        owlPos[id] = curX;
+        el.style.left = curX + "%";
+        body.style.transform = `translateY(${arcY.toFixed(1)}px)`;
+
+        if (p < 1) {
+          owlAnim[id] = requestAnimationFrame(step);
+        } else {
+          body.style.transform = "";
+          body.classList.remove("squash");
+          void body.offsetWidth;
+          body.classList.add("squash");
+        }
+      }
+      owlAnim[id] = requestAnimationFrame(step);
+    }
+
+    function renderPlaygroundTrack(tasks) {
+      const track = document.getElementById("pgTrack");
+      if (!track) return;
+      const byFile = new Map();
+      (tasks || []).forEach(t => {
+        const short = (t.file || "app.js").split("/").pop().split(":").pop();
+        if (!byFile.has(short)) byFile.set(short, []);
+        byFile.get(short).push(t);
+      });
+      let entries = Array.from(byFile.entries()).slice(0, 7);
+      if (entries.length === 0) {
+        entries = [["app.js", []], ["router.js", []], ["view.js", []], ["search.js", []], ["route.js", []], ["index.js", []]];
+      }
+      pgTiles = entries.map(([name, items], idx) => {
+        const working = items.some(i => i.status === "IN_PROGRESS");
+        const allPass = items.length > 0 && items.every(i => i.status === "DONE" || i.status === "MERGED");
+        const hasEsc = items.some(i => i.status === "ESCALATED");
+        const cls = working ? "work" : (allPass ? "pass" : (hasEsc ? "fail" : ""));
+        const centerPct = ((idx + 0.5) / entries.length) * 100;
+        return { name, cls, working, centerPct };
+      });
+      track.innerHTML = pgTiles.map(t =>
+        `<div class="pg-tile ${t.cls}" title="${t.name}">${t.name.replace(/\.js$/, "")}</div>`
+      ).join("");
+    }
+
     function updateMascot(data) {
-      const stage = document.getElementById('nyxStage');
-      const tierEl = document.getElementById('stageTier');
-      const speech = document.getElementById('nyxSpeech');
+      const stage = document.getElementById("nyxStage");
+      const tierEl = document.getElementById("stageTier");
+      const speech = document.getElementById("nyxSpeech");
+      renderPlaygroundTrack(data.tasks || []);
 
       stage.className = "stage-card";
-      ["scout","fixer","gatekeeper"].forEach(k => {
-        const el = document.getElementById("owl-" + k);
-        if (el) el.className = "mini-owl";
-      });
-      if (data.activeStage === "crashed") {
-        const el = document.getElementById("owl-fixer");
-        if (el) el.classList.add("crashed");
-      } else if (data.running) {
-        const activeKey = ["scout","fixer","gatekeeper"].includes(data.activeStage) ? data.activeStage : "fixer";
-        const el = document.getElementById("owl-" + activeKey);
-        if (el) el.classList.add("active");
-      } else {
-        ["scout","fixer","gatekeeper"].forEach(k => {
-          const el = document.getElementById("owl-" + k);
-          if (el) el.classList.add("active");
+      tierEl.className = "tier-chip mono";
+
+      const isOllama = /Ollama/i.test(data.activeTier || "");
+      const inProg = (data.tasks || []).find(t => t.status === "IN_PROGRESS");
+      const inProgFile = inProg ? (inProg.file || "").split("/").pop().split(":").pop() : null;
+      const activeTile = pgTiles.find(t => t.working || (inProgFile && t.name === inProgFile));
+      const targetX = activeTile ? activeTile.centerPct : 50;
+
+      const crashed = data.activeStage === "crashed" || (!data.running && Boolean(inProg));
+
+      // Reset crash visuals if recovered
+      if (!crashed) {
+        lastCrashHandled = false;
+        ["scout","fixer","gatekeeper"].forEach(id => {
+          document.getElementById("pg-" + id)?.classList.remove("dizzy");
+          document.getElementById("body-" + id)?.classList.remove("tumble");
         });
       }
-      tierEl.className = 'tier-chip mono';
 
-      const isOllama = /Ollama/i.test(data.activeTier || '');
-      const inProg = (data.tasks || []).find(t => t.status === 'IN_PROGRESS');
-      const inProgFile = inProg ? (inProg.file || '').split(':').pop() + ':' + (inProg.line || '?') : 'express.js';
-
-      if (data.activeStage === 'crashed' || (!data.running && inProg)) {
-        stage.classList.add('state-fail');
-        tierEl.textContent = 'CRASH RECOVERY';
-        speech.textContent = `Interrupted on ${inProgFile}. Click Start Shift to auto-recover!`;
+      if (crashed) {
+        stage.classList.add("state-fail");
+        tierEl.textContent = "CRASH RECOVERY";
+        speech.textContent = `SIGKILL hit on ${inProgFile || "express.js"}! Click Start Shift to auto-recover.`;
+        const fixerEl = document.getElementById("pg-fixer");
+        const fixerBody = document.getElementById("body-fixer");
+        fixerEl?.classList.add("dizzy");
+        fixerBody?.classList.add("tumble");
+        if (!lastCrashHandled) {
+          lastCrashHandled = true;
+          showOwlBubble("fixer", "x_x SIGKILL!", 5000);
+          hopOwlTo("scout", Math.max(14, owlPos.fixer - 16), "uh oh!");
+          hopOwlTo("gatekeeper", Math.min(86, owlPos.fixer + 16), "hold on!");
+        }
       } else if (data.running && isOllama) {
-        stage.classList.add('state-turbo');
-        tierEl.classList.add('turbo');
-        tierEl.textContent = 'LOCAL 4070 TURBO';
-        speech.textContent = `Cloud rate-limited — switching to local qwen2.5-coder on ${inProgFile}!`;
-      } else if (data.running && data.activeStage === 'scout') {
-        stage.classList.add('state-scan');
-        tierEl.textContent = 'SCANNING';
-        speech.textContent = 'Scanning SonarQube for open issues on express.js...';
-      } else if (data.running && data.activeStage === 'gatekeeper') {
-        stage.classList.add('state-pass');
-        tierEl.textContent = 'VERIFYING';
-        speech.textContent = 'Running 1,290 Express.js unit tests to verify the patch...';
+        stage.classList.add("state-turbo");
+        tierEl.classList.add("turbo");
+        tierEl.textContent = "LOCAL 4070 TURBO";
+        speech.textContent = `Cloud rate-limited — local qwen2.5-coder patching ${inProgFile || "file"}!`;
+        hopOwlTo("fixer", targetX, "4070 turbo!");
+      } else if (data.running && data.activeStage === "scout") {
+        stage.classList.add("state-scan");
+        tierEl.textContent = "SCANNING";
+        speech.textContent = "Scout is scanning SonarQube for open Express.js issues...";
+        hopOwlTo("scout", pgTiles.length ? pgTiles[Math.floor(Math.random() * pgTiles.length)].centerPct : 30, "scanning...");
+      } else if (data.running && data.activeStage === "gatekeeper") {
+        stage.classList.add("state-pass");
+        tierEl.textContent = "1,290 TESTS";
+        speech.textContent = "Gatekeeper is running 1,290 Express.js tests + static gate...";
+        hopOwlTo("gatekeeper", targetX, "1,290 tests!");
       } else if (data.running) {
-        stage.classList.add('state-scan');
-        tierEl.textContent = (data.activeTier || 'CLOUD').toUpperCase();
-        speech.textContent = `Patching ${inProgFile} on an isolated fix branch...`;
+        stage.classList.add("state-scan");
+        tierEl.textContent = (data.activeTier || "CLOUD").toUpperCase();
+        speech.textContent = `Fixer is patching ${inProgFile || "express.js"} via Tirion...`;
+        hopOwlTo("fixer", targetX, "patching...");
       } else if ((data.counts?.done || 0) > 0) {
-        stage.classList.add('state-pass');
-        tierEl.textContent = 'VERIFIED';
-        speech.textContent = `${data.counts.done} verified fix(es) passed all 1,290 tests and are ready for your review.`;
+        stage.classList.add("state-pass");
+        tierEl.textContent = "VERIFIED";
+        speech.textContent = `${data.counts.done} verified fix(es) passed all 1,290 tests and are ready for review.`;
       } else {
-        tierEl.textContent = 'STANDBY';
-        speech.textContent = 'All quiet on express.js. Ready when you are.';
+        tierEl.textContent = "STANDBY";
+        speech.textContent = "All quiet on express.js. Ready when you are.";
       }
     }
+
+    // Idle "playing" loop: random blinks, little hops, and nudging each other
+    setInterval(() => {
+      const ids = ["scout", "fixer", "gatekeeper"];
+      const blinkId = ids[Math.floor(Math.random() * ids.length)];
+      const bEl = document.getElementById("pg-" + blinkId);
+      if (bEl && !bEl.classList.contains("dizzy")) {
+        bEl.classList.add("blinking");
+        setTimeout(() => bEl.classList.remove("blinking"), 160);
+      }
+
+      if (latestState.running || latestState.activeStage === "crashed") return;
+      const inProg = (latestState.tasks || []).some(t => t.status === "IN_PROGRESS");
+      if (inProg) return;
+
+      const actor = ids[Math.floor(Math.random() * ids.length)];
+      const fixedCount = (latestState.counts?.done || 0) + (latestState.counts?.merged || 0);
+      const roll = Math.random();
+
+      if (roll < 0.35) {
+        // Hop in place
+        hopOwlTo(actor, owlPos[actor], fixedCount > 0 ? `${fixedCount} fixed!` : "waiting...");
+      } else if (roll < 0.7) {
+        // Bounce over to nudge another owl
+        const other = ids.filter(x => x !== actor)[Math.floor(Math.random() * 2)];
+        const dest = owlPos[other] + (owlPos[actor] < owlPos[other] ? -13 : 13);
+        hopOwlTo(actor, dest, roll < 0.52 ? "boop!" : "all green ✓");
+      } else {
+        // Hop onto a random file tile
+        const tile = pgTiles[Math.floor(Math.random() * pgTiles.length)];
+        if (tile) hopOwlTo(actor, tile.centerPct, "zzz");
+      }
+    }, 2400);
 
     async function openTask(task) {
       selectedTaskId = task.id;
