@@ -86,10 +86,10 @@ async function main() {
   let durationHours = 0;
   for (const arg of process.argv.slice(2)) {
     if (arg.startsWith('--max-tasks=')) {
-      maxTasks = parseInt(arg.split('=')[1], 10);
+      maxTasks = Number.parseInt(arg.split('=')[1], 10);
     }
     if (arg.startsWith('--hours=')) {
-      durationHours = parseFloat(arg.split('=')[1]);
+      durationHours = Number.parseFloat(arg.split('=')[1]);
     }
   }
 

@@ -47,7 +47,7 @@ function parseLogTelemetry() {
       });
     }
     if (/Local Ollama patched/i.test(line)) {
-      const fileMatch = line.match(/Local Ollama patched\s+(.+)$/i);
+      const fileMatch = line.match(/Local Ollama patched\s+([^\r\n]+)$/i);
       failovers.push({
         time: tsMatch ? tsMatch[1] : 'unknown',
         file: fileMatch ? fileMatch[1].trim() : 'unknown'
