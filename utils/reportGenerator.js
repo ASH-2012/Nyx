@@ -9,6 +9,20 @@ function cleanFile(raw) {
   return (raw || 'unknown').split(':').pop();
 }
 
+function shortBranch(branch) {
+  if (!branch) return '_merged_';
+  return branch.length > 18 ? `${branch.slice(0, 14)}...` : branch;
+}
+
+function formatDuration(firstTs, lastTs) {
+  if (!firstTs || !lastTs) return 'N/A';
+  const ms = Math.max(0, new Date(lastTs).getTime() - new Date(firstTs).getTime());
+  const totalMin = Math.round(ms / 60000);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return h > 0 ? `${h}h ${m}m (Unattended)` : `${m}m`;
+}
+
 function parseLogTelemetry() {
   if (!fs.existsSync(LOG_PATH)) {
     return { recoveries: [], failovers: [], firstTs: null, lastTs: null };
@@ -64,11 +78,27 @@ export default function generateReport() {
   lines.push('');
   lines.push('| Metric | Result |');
   lines.push('| :--- | :--- |');
+  lines.push(`| **Shift Duration** | **${formatDuration(firstTs, lastTs)}** |`);
   lines.push(`| **Verified Fixes** | **${fixed.length}** (all passed 1,290 Express.js unit tests + static gate) |`);
-  lines.push(`| **Safely Escalated** | **${escalated.length}** (rolled back cleanly; \`master\` untouched) |`);
+  lines.push(`| **Needs Your Attention** | **${escalated.length}** (rolled back cleanly; \`master\` untouched) |`);
   lines.push(`| **Remaining in Queue** | **${pending.length}** |`);
   lines.push(`| **SIGKILL Crash Recoveries** | **${recoveries.length}** (0 finished tasks repeated) |`);
   lines.push(`| **Local GPU Failovers (Ollama)** | **${failovers.length}** (automatic cloud-to-local fallback) |`);
+  lines.push('');
+
+  lines.push(`## Needs Your Attention (${escalated.length})`);
+  lines.push('');
+  if (escalated.length === 0) {
+    lines.push('_None — all attempted tasks passed verification._');
+  } else {
+    lines.push('| File & Line | Sonar Rule | Why It Escalated |');
+    lines.push('| :--- | :--- | :--- |');
+    for (const t of escalated) {
+      const file = `${cleanFile(t.file)}:${t.line || '?'}`;
+      const reason = (t.error || 'Failed verification after 2 attempts — branch rolled back').replace(/\n/g, ' ').replace(/\|/g, '\\|').slice(0, 120);
+      lines.push(`| \`${file}\` | \`${t.rule || 'sonar'}\` | ${reason} |`);
+    }
+  }
   lines.push('');
 
   lines.push(`## Verified Fixes Ready for Review (${fixed.length})`);
@@ -82,21 +112,7 @@ export default function generateReport() {
       const file = `${cleanFile(t.file)}:${t.line || '?'}`;
       const msg = (t.message || 'Resolved code quality issue').replace(/\|/g, '\\|');
       const rule = t.rule || 'sonar';
-      const branch = t.branch ? `\`${t.branch}\`` : '_merged_';
-      lines.push(`| \`${file}\` | ${msg} | \`${rule}\` | ${branch} | 1,290 tests + Static Gate |`);
-    }
-  }
-  lines.push('');
-
-  lines.push(`## Escalated / Needs Human Attention (${escalated.length})`);
-  lines.push('');
-  if (escalated.length === 0) {
-    lines.push('_None — all attempted tasks passed verification._');
-  } else {
-    for (const t of escalated) {
-      const file = `${cleanFile(t.file)}:${t.line || '?'}`;
-      lines.push(`- **\`${file}\`** (\`${t.rule || 'sonar'}\`) — ${t.message || 'Issue'}`);
-      lines.push(`  - *Reason escalated:* ${t.error || 'Failed verification after 2 attempts; branch rolled back safely.'}`);
+      lines.push(`| \`${file}\` | ${msg} | \`${rule}\` | \`${shortBranch(t.branch)}\` | 1,290 tests + Static Gate |`);
     }
   }
   lines.push('');

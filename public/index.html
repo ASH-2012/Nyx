@@ -916,7 +916,10 @@
               "</tr></thead><tbody>";
             inTable = true;
           } else {
-            html += "<tr>" + cells.map(c => "<td style=\"padding:7px 10px;border-bottom:1px solid #EDEAE2;vertical-align:top;\">" + inline(c) + "</td>").join("") + "</tr>";
+            const fileKey = cells[0].replace(/`/g, "").trim();
+            const isTaskRow = fileKey.includes(":") && !fileKey.startsWith("**");
+            const clickAttr = isTaskRow ? ` onclick="openReportTask('${fileKey}')" style="cursor:pointer;" title="Click to inspect diff"` : "";
+            html += "<tr" + clickAttr + ">" + cells.map(c => "<td style=\"padding:7px 10px;border-bottom:1px solid #EDEAE2;vertical-align:top;\">" + inline(c) + "</td>").join("") + "</tr>";
           }
           continue;
         }
@@ -936,6 +939,10 @@
       return html;
     }
 
+    function openReportTask(fileKey) {
+      const task = (latestState.tasks || []).find(t => `${(t.file || "").split(":").pop()}:${t.line || "?"}` === fileKey);
+      if (task) { openTask(task); setCenterTab("diff"); }
+    }
     async function setCenterTab(tab) {
       document.getElementById("tabDiff").classList.toggle("active", tab === "diff");
       document.getElementById("tabMap").classList.toggle("active", tab === "map");

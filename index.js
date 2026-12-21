@@ -83,9 +83,13 @@ const omegaApp = createOmega({
 
 async function main() {
   let maxTasks = null;
+  let durationHours = 0;
   for (const arg of process.argv.slice(2)) {
     if (arg.startsWith('--max-tasks=')) {
       maxTasks = parseInt(arg.split('=')[1], 10);
+    }
+    if (arg.startsWith('--hours=')) {
+      durationHours = parseFloat(arg.split('=')[1]);
     }
   }
 
@@ -93,12 +97,27 @@ async function main() {
   log(`[OMEGA] Orchestrator initialized (nyx-orchestrator)`);
   await scoutTool.execute({}, { app: omegaApp });
 
+  const endTime = durationHours > 0 ? Date.now() + durationHours * 3600 * 1000 : 0;
   let processed = 0;
   while (true) {
     if (maxTasks && processed >= maxTasks) break;
+    if (endTime && Date.now() >= endTime) {
+      log(`[SYSTEM] Reached target shift duration (${durationHours}h). Wrapping up.`);
+      break;
+    }
     const state = readState();
     const task = state.tasks.find(t => t.status === TASK_STATUS.PENDING);
-    if (!task) break;
+    if (!task) {
+      if (endTime && Date.now() < endTime) {
+        const remMin = Math.ceil((endTime - Date.now()) / 60000);
+        log(`[HEARTBEAT] Queue clear. Polling SonarQube again in 10m (${remMin}m remaining in shift)...`);
+        generateReport();
+        await sleep(Math.min(600000, endTime - Date.now()));
+        await scoutTool.execute({}, { app: omegaApp });
+        continue;
+      }
+      break;
+    }
 
     processed++;
     try {
