@@ -95,7 +95,11 @@ async function main() {
 
   recoverDirtyTasks();
   log(`[OMEGA] Orchestrator initialized (nyx-orchestrator)`);
-  await scoutTool.execute({}, { app: omegaApp });
+  try {
+    await scoutTool.execute({}, { app: omegaApp });
+  } catch (err) {
+    log(`[WARN] Initial SonarQube poll failed (${err.message}) — continuing with existing queue/retry.`);
+  }
 
   const endTime = durationHours > 0 ? Date.now() + durationHours * 3600 * 1000 : 0;
   let processed = 0;
