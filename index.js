@@ -113,7 +113,11 @@ async function main() {
         log(`[HEARTBEAT] Queue clear. Polling SonarQube again in 10m (${remMin}m remaining in shift)...`);
         generateReport();
         await sleep(Math.min(600000, endTime - Date.now()));
-        await scoutTool.execute({}, { app: omegaApp });
+        try {
+          await scoutTool.execute({}, { app: omegaApp });
+        } catch (err) {
+          log(`[WARN] SonarQube poll failed (${err.message}) — will retry next cycle.`);
+        }
         continue;
       }
       break;
