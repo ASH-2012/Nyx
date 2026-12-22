@@ -48,3 +48,8 @@ Nyx uses **`@future-agi/omega-sdk`** as the agent-handoff and governance backbon
    * Runs a **post-patch syntax + Sonar/Tirion static verification check** on the modified file.
    * Automatically rolls back and deletes failing branches so `master` is never broken.
 4. **OS / Git Crash Hygiene** — Pairs Omega state progression with atomic checkpointing and startup `git reset --hard` / branch cleanup so a `SIGKILL` (exit code `137`) never leaves a corrupted repository.
+
+## AI Tools Used (Besides Tirion)
+- **Orchestration:** `@future-agi/omega-sdk`
+- **Runtime Models:** Google Gemini (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`), GitHub Copilot (`gpt-5.4-nano`, `gpt-4o-mini`), and local Ollama (`qwen2.5-coder:7b`)
+- **Development Assistance:** Gemini (architecture review, debugging, and documentation)
